@@ -1,0 +1,44 @@
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "vehicleimagery"
+dynamic = ["version"]
+description = "Car images by brand, model, year, factory paint color and view: Python client for the Vehicle Imagery API"
+readme = "README.md"
+requires-python = ">=3.9"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Vehicle Imagery" }]
+keywords = ["car images", "vehicle images", "car image api", "automotive", "car dealer", "vehicles", "api client"]
+classifiers = [
+    "Development Status :: 5 - Production/Stable",
+    "Intended Audience :: Developers",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Topic :: Multimedia :: Graphics",
+    "Topic :: Software Development :: Libraries :: Python Modules",
+    "Typing :: Typed",
+]
+
+[project.urls]
+Homepage = "https://vehicleimagery.com"
+Documentation = "https://vehicleimagery.com/documentation"
+Source = "https://github.com/vehicleimagery/vehicleimagery-python"
+Issues = "https://github.com/vehicleimagery/vehicleimagery-python/issues"
+Changelog = "https://github.com/vehicleimagery/vehicleimagery-python/blob/main/CHANGELOG.md"
+
+[tool.hatch.version]
+path = "src/vehicleimagery/_version.py"
+
+[tool.hatch.build.targets.sdist]
+include = ["src", "tests", "README.md", "LICENSE", "CHANGELOG.md"]
+
+[tool.mypy]
+strict = true
+files = ["src"]
+
+[tool.ruff]
+line-length = 110
