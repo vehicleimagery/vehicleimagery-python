@@ -16,13 +16,13 @@ from ._errors import (
 from ._version import __version__
 
 __all__ = [
+    "APIConnectionError",
+    "APIError",
+    "AuthenticationError",
+    "NotFoundError",
+    "PermissionDeniedError",
+    "RateLimitError",
     "VehicleImagery",
     "VehicleImageryError",
-    "APIError",
-    "APIConnectionError",
-    "AuthenticationError",
-    "PermissionDeniedError",
-    "NotFoundError",
-    "RateLimitError",
     "__version__",
 ]

@@ -16,7 +16,14 @@ from vehicleimagery import (
     VehicleImagery,
 )
 
-GOLF = {"id": 943320027, "brand": "Volkswagen", "model": "Golf", "year": 2024, "variant": "Hatchback", "trim": "Life"}
+GOLF = {
+    "id": 943320027,
+    "brand": "Volkswagen",
+    "model": "Golf",
+    "year": 2024,
+    "variant": "Hatchback",
+    "trim": "Life",
+}
 PATH = "/api/Volkswagen/Golf/2024/Hatchback/Life"
 
 
@@ -29,7 +36,12 @@ class Handler(BaseHTTPRequestHandler):
             return self.answer(self.server.failures.pop(0), {"error": "Try again"})
         if self.headers["x-api-key"] != "test-key":
             return self.answer(401, {"error": "Invalid API Key"})
-        image = {**GOLF, "view": "front_left", "settings": query, "image_url": "https://cdn.example/golf.webp"}
+        image = {
+            **GOLF,
+            "view": "front_left",
+            "settings": query,
+            "image_url": "https://cdn.example/golf.webp",
+        }
         answers = {
             "/api/brands": {"brands": ["Land Rover", "Volkswagen"]},
             "/api/Land Rover": [{"brand": "Land Rover", "models": ["Defender", "Range Rover Sport"]}],
@@ -44,14 +56,20 @@ class Handler(BaseHTTPRequestHandler):
             "/api/Volkswagen/Golf/image": [image],
             "/api/id/943320027/rear": [{**image, "view": "rear"}],
             "/api/search": {"results": [{"brand": "Volkswagen", "model": "Golf", "score": 0.9}]},
-            "/api/colors": {"colors": [{"color_id": 0, "color_name": "default", "color_make": "Vehicleimagery"}]},
+            "/api/colors": {
+                "colors": [{"color_id": 0, "color_name": "default", "color_make": "Vehicleimagery"}]
+            },
             "/api/errornotes": {"errornotes": {"F04": "Requested color not found"}},
             "/api/me": {"access": "all"},
         }
         if path in answers:
             return self.answer(200, answers[path])
         if path.startswith("/api/Volkswagen/"):
-            missing = {"error": "No data found", "not_found": "model", "alternatives": {"models": ["Golf", "Polo"]}}
+            missing = {
+                "error": "No data found",
+                "not_found": "model",
+                "alternatives": {"models": ["Golf", "Polo"]},
+            }
             return self.answer(404, missing)
         if path == "/api/Porsche":
             return self.answer(403, {"error": "Brand not allowed"})
@@ -71,7 +89,9 @@ class ClientTest(unittest.TestCase):
     def setUp(self):
         self.server = HTTPServer(("127.0.0.1", 0), Handler)
         self.server.seen, self.server.failures = [], []
-        threading.Thread(target=self.server.serve_forever, kwargs={"poll_interval": 0.01}, daemon=True).start()
+        threading.Thread(
+            target=self.server.serve_forever, kwargs={"poll_interval": 0.01}, daemon=True
+        ).start()
         self.addCleanup(self.server.server_close)
         self.addCleanup(self.server.shutdown)
         self.url = f"http://127.0.0.1:{self.server.server_port}"

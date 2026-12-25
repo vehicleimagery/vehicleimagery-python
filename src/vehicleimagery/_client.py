@@ -4,7 +4,8 @@ import json
 import os
 import random
 import time
-from typing import Any, Dict, List, Mapping, Optional, Union
+from collections.abc import Mapping
+from typing import Any, Union
 from urllib.error import HTTPError, URLError
 from urllib.parse import quote, urlencode
 from urllib.request import Request, urlopen
@@ -26,7 +27,7 @@ class VehicleImagery:
 
     def __init__(
         self,
-        api_key: Optional[str] = None,
+        api_key: str | None = None,
         *,
         base_url: str = "https://api.vehicleimagery.com",
         timeout: float = 30.0,
@@ -45,50 +46,50 @@ class VehicleImagery:
 
     # Catalog
 
-    def brands(self) -> List[str]:
+    def brands(self) -> list[str]:
         """All brands."""
         return self._list("brands", "brands")
 
-    def models(self, brand: str) -> List[str]:
+    def models(self, brand: str) -> list[str]:
         """The models of a brand."""
         return self._list("models", brand)
 
-    def years(self, brand: str, model: str) -> List[int]:
+    def years(self, brand: str, model: str) -> list[int]:
         """The years of a model: the first year of every generation and facelift."""
         return self._list("years", brand, model)
 
-    def variants(self, brand: str, model: str, year: Part) -> List[str]:
+    def variants(self, brand: str, model: str, year: Part) -> list[str]:
         """The body variants of a year, for example ``["Hatchback", "Estate"]``."""
         return self._list("variants", brand, model, year)
 
-    def trims(self, brand: str, model: str, year: Part, variant: str) -> List[str]:
+    def trims(self, brand: str, model: str, year: Part, variant: str) -> list[str]:
         """The trims of a variant."""
         return self._list("trims", brand, model, year, variant)
 
-    def views(self, brand: str, model: str, year: Part, variant: str, trim: str) -> List[str]:
+    def views(self, brand: str, model: str, year: Part, variant: str, trim: str) -> list[str]:
         """The camera views that exist for a car."""
         found = self._get(brand, model, year, variant, trim).get("views") or {}
         return [view for view, exists in found.items() if exists]
 
-    def colors(self, brand: str, model: str, year: Part, variant: str, trim: str) -> List[str]:
+    def colors(self, brand: str, model: str, year: Part, variant: str, trim: str) -> list[str]:
         """The names of the paint colors of a car."""
         return self._list("colors", brand, model, year, variant, trim, "colors")
 
-    def features(self, brand: str, model: str, year: Part, variant: str, trim: str) -> Dict[str, Any]:
+    def features(self, brand: str, model: str, year: Part, variant: str, trim: str) -> dict[str, Any]:
         """Which options (shadow, transparency, mirroring) work for a car."""
         return self._get(brand, model, year, variant, trim, "features").get("features") or {}
 
-    def car(self, brand: str, model: str, year: Part, variant: str, trim: str) -> Dict[str, Any]:
+    def car(self, brand: str, model: str, year: Part, variant: str, trim: str) -> dict[str, Any]:
         """Views, features and colors of a car in one call."""
         return self._get(brand, model, year, variant, trim, "all")
 
-    def search(self, query: str, limit: Optional[int] = None) -> List[Dict[str, Any]]:
+    def search(self, query: str, limit: int | None = None) -> list[dict[str, Any]]:
         """Brands and models that match a text, best match first."""
         return self._get("search", q=query, limit=limit).get("results") or []
 
     # Images
 
-    def model_image(self, brand: str, model: str, **options: Any) -> Dict[str, Any]:
+    def model_image(self, brand: str, model: str, **options: Any) -> dict[str, Any]:
         """One image of a model, without naming a year, variant or trim.
 
         Takes the newest year. Narrow it down with ``year``, ``variant`` and ``view``.
@@ -105,7 +106,7 @@ class VehicleImagery:
         trim: str,
         view: str = "front_left",
         **options: Any,
-    ) -> Dict[str, Any]:
+    ) -> dict[str, Any]:
         """One image of a car. The link is in ``image_url`` and can go straight into an ``<img>``.
 
         Options are passed on as they are, for example ``color="Arctic White"``,
@@ -115,27 +116,27 @@ class VehicleImagery:
         """
         return self._get(brand, model, year, variant, trim, view, **options)
 
-    def image_by_id(self, car_id: Part, view: str = "front_left", **options: Any) -> Dict[str, Any]:
+    def image_by_id(self, car_id: Part, view: str = "front_left", **options: Any) -> dict[str, Any]:
         """One image of the car with this id. Ids never change, so they are safe to store."""
         return self._get("id", car_id, view, **options)
 
     # Reference data
 
-    def all_colors(self) -> List[Dict[str, Any]]:
+    def all_colors(self) -> list[dict[str, Any]]:
         """Every paint color with ``color_id``, ``color_name`` and ``color_make``."""
         return self._list("colors", "colors")
 
-    def error_notes(self) -> Dict[str, str]:
+    def error_notes(self) -> dict[str, str]:
         """What the codes in ``errornotes`` mean."""
         return self._get("errornotes").get("errornotes") or {}
 
-    def me(self) -> Dict[str, Any]:
+    def me(self) -> dict[str, Any]:
         """What this API key may do."""
         return self._get("me")
 
     # Requests
 
-    def request(self, path: str, params: Optional[Mapping[str, Any]] = None) -> Any:
+    def request(self, path: str, params: Mapping[str, Any] | None = None) -> Any:
         """GET any path of the API and return the parsed JSON, for example ``"/api/options"``."""
         query = {name: _as_text(value) for name, value in (params or {}).items() if value is not None}
         url = self.base_url + path + (f"?{urlencode(query, quote_via=quote)}" if query else "")
@@ -162,7 +163,7 @@ class VehicleImagery:
             time.sleep(pause / 2 + random.random() * pause / 2)
             attempt += 1
 
-    def _get(self, *parts: Part, **params: Any) -> Dict[str, Any]:
+    def _get(self, *parts: Part, **params: Any) -> dict[str, Any]:
         path = "/api/" + "/".join(quote(str(part), safe="") for part in parts)
         body = self.request(path, params)
         # The API wraps a car in a list with one entry.
@@ -170,7 +171,7 @@ class VehicleImagery:
             body = body[0] if body else {}
         return body if isinstance(body, dict) else {}
 
-    def _list(self, field: str, *parts: Part) -> List[Any]:
+    def _list(self, field: str, *parts: Part) -> list[Any]:
         return self._get(*parts).get(field) or []
 
 

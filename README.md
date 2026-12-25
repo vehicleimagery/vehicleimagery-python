@@ -36,13 +36,13 @@ print(image["image_url"])
 A car has five parts: brand, model, year, variant (the body) and trim. Each step lists what exists.
 
 ```python
-vi.years("Volkswagen", "Golf")                          # [1974, 1983, ..., 2019, 2024]
-vi.variants("Volkswagen", "Golf", 2024)                 # ["Hatchback", ...]
-vi.trims("Volkswagen", "Golf", 2024, "Hatchback")       # ["Life", ...]
+vi.years("Volkswagen", "Golf")  # [1974, 1983, ..., 2019, 2024]
+vi.variants("Volkswagen", "Golf", 2024)  # ["Hatchback", ...]
+vi.trims("Volkswagen", "Golf", 2024, "Hatchback")  # ["Life", ...]
 
 golf = ("Volkswagen", "Golf", 2024, "Hatchback", "Life")
-vi.views(*golf)                                         # ["front", "front_left", "left", ...]
-vi.colors(*golf)                                        # ["default", "Arctic White", ...]
+vi.views(*golf)  # ["front", "front_left", "left", ...]
+vi.colors(*golf)  # ["default", "Arctic White", ...]
 
 image = vi.image(*golf, "rear_right", color="Arctic White", width=1200, format="webp", shadow=True)
 ```
@@ -60,7 +60,9 @@ vi = VehicleImagery()
 with open("stock.csv", newline="") as source:
     for row in csv.DictReader(source):
         try:
-            image = vi.model_image(row["brand"], row["model"], year=row["year"], color=row["color"], width=800)
+            image = vi.model_image(
+                row["brand"], row["model"], year=row["year"], color=row["color"], width=800
+            )
         except NotFoundError as error:
             print(f"{row['brand']} {row['model']}: unknown {error.not_found}, try {error.alternatives[:5]}")
             continue

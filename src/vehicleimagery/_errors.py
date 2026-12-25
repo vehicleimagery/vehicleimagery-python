@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from typing import Any, Dict, List, Optional
+from typing import Any
 
 
 class VehicleImageryError(Exception):
@@ -40,12 +40,12 @@ class NotFoundError(APIError):
     """
 
     @property
-    def not_found(self) -> Optional[str]:
+    def not_found(self) -> str | None:
         return self.body.get("not_found") if isinstance(self.body, dict) else None
 
     @property
-    def alternatives(self) -> List[str]:
-        groups: Dict[str, List[Any]] = {}
+    def alternatives(self) -> list[str]:
+        groups: dict[str, list[Any]] = {}
         if isinstance(self.body, dict):
             groups = self.body.get("alternatives") or {}
         return [str(name) for names in groups.values() for name in names]
