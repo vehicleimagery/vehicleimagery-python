@@ -15,7 +15,7 @@ Get the picture of a specific car in Python: name the brand, model and year, pic
 ## Install
 
 ```bash
-pip install git+https://github.com/vehicleimagery/vehicleimagery-python
+pip install vehicleimagery
 ```
 
 ## First image
